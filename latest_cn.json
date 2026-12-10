@@ -1,6 +1,6 @@
 {
-  "version": 20261125,
-  "changelog": "v7.5.0\n- 翻译支持显示为双语\n- 添加标签切换反馈\n- 广告标记支持预览\n- 添加视频播放器手势设置\n- 添加主页搜索位置设置\n- 优化脚本加载\n- 修复视频播放器手势可能失效的错误\n- 修复密码填充栏可能被遮挡的错误\n- 修复部分过滤器无法加载的错误\n- 部分错误修复",
-  "url": "https://github.com/Scluzlep/via-safari/releases/download/via-20261125/Safari.apk",
-  "md5": "b16034159482317a3040399c19a02a6f"
+  "version": 20261210,
+  "changelog": "v7.6.1\n- 优化应用界面\n- 优化规则订阅更新\n- 优化 WebDAV 自动同步\n- 优化权限提示\n- 优化应用手势\n- 适配 Android17\n- 修复禁用 WebRTC 可能失效的问题\n- 修复部分设备工具栏可能消失的问题\n- 部分错误修复",
+  "url": "https://github.com/Scluzlep/via-safari/releases/download/via-20261210/Safari.apk",
+  "md5": "962dc1597c4dd30357b13c4ba0b5d640"
 }
