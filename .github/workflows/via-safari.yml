@@ -82,15 +82,21 @@ jobs:
           # Apktool strips versionCode from decoded Manifest; use apktool.yml.
           python3 scripts/verify_upstream.py --decoded work/decoded --version "${{ needs.check.outputs.version }}"
           python3 scripts/prepare_icon.py
-          python3 scripts/patch_apk.py --decoded work/decoded --version "${{ needs.check.outputs.version }}"
+          python3 scripts/patch_apk.py --decoded work/decoded --version "${{ needs.check.outputs.version }}" --mode-file work/update-mode.txt
           java -jar "$RUNNER_TEMP/apktool.jar" b work/decoded -o work/unsigned.apk
           python3 - <<'PY'
+          import pathlib
           import zipfile
+          mode = pathlib.Path('work/update-mode.txt').read_text().strip()
+          targets = {
+              'native-feed': b'https://raw.githubusercontent.com/Scluzlep/via-safari/main/latest_cn.json',
+              'release-page': b'https://github.com/Scluzlep/via-safari/releases/latest',
+          }
           with zipfile.ZipFile('work/unsigned.apk') as apk:
               dex = b''.join(apk.read(name) for name in apk.namelist() if name.endswith('.dex'))
-          assert b'https://raw.githubusercontent.com/Scluzlep/via-safari/main/latest_cn.json' in dex
+          assert targets[mode] in dex
           assert b'https://res.viayoo.com/v1/latest_cn.json' not in dex
-          print('Rebuilt DEX update URL verified')
+          print(f'Rebuilt DEX update target verified: {mode}')
           PY
       - name: Zipalign, sign, verify
         shell: bash
@@ -128,7 +134,7 @@ jobs:
             "latest_cn.json#latest_cn.json" \
             --repo "$GITHUB_REPOSITORY" \
             --title "Safari (Via CN) ${{ needs.check.outputs.version }}" \
-            --notes "Unofficial rebrand of the official Via CN APK. Package: mark.via. Launcher: Safari (iOS 26 icon). Update feed: this repository. Keep your signing key backed up."
+            --notes "Unofficial rebrand of the official Via CN APK. Package: mark.via. Launcher: Safari (iOS 26 icon). Updates: this repository (native feed on older versions; Release page on versions using market updates). Keep your signing key backed up."
       - name: Publish update JSON to stable raw.githubusercontent.com URL
         shell: bash
         run: |

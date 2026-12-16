@@ -1,6 +1,6 @@
 # Via Safari
 
-将 Via 国内版（`mark.via`）的桌面名称改为 **Safari**、使用 iOS 26 Safari 图标，并将原生检查更新的配置 URL 改到本项目的公开 JSON。非官方修改版，与 Via、Apple 无关。
+将 Via 国内版（`mark.via`）的桌面名称改为 **Safari**、使用 iOS 26 Safari 图标，并将检查更新入口指向本项目：旧版使用公开 JSON；Via 7.6.2（20261214）起发现应用市场式更新入口时，改为打开本项目的最新 Release 页面，手动下载 APK。非官方修改版，与 Via、Apple 无关。
 
 ## 自动更新
 
@@ -11,7 +11,7 @@
 - 下载修改版：[Releases](../../releases)
 - 手动触发：[Actions](../../actions/workflows/via-safari.yml) → Run workflow。
 
-代码定位使用 URL 字符串，不依赖混淆类名。未来版本若找不到 URL 或启动器组件则直接构建失败，避免发布错误 APK。
+旧版按原生更新 URL 定位；新版按关于页面、应用市场调用及同类 URL 打开方法定位，不依赖混淆类名。新版 Release 页面模式不是应用内自动检测版本。若匹配不唯一或结构未知则拒绝发布。
 
 ## 必须配置的签名 Secrets
 

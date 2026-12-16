@@ -1,5 +1,6 @@
 """Offline smoke test for APK resource/update patching with a decoded fixture."""
 import pathlib
+import importlib.util
 import subprocess
 import sys
 import tempfile
@@ -12,6 +13,43 @@ NS = lambda key: f"{{{ANDROID}}}{key}"
 
 
 class PatchApkTests(unittest.TestCase):
+    def test_market_update_redirect(self):
+        spec = importlib.util.spec_from_file_location("patch_apk", ROOT / "scripts/patch_apk.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as tmp:
+            base = pathlib.Path(tmp)
+            market = base / "market.smali"
+            about = base / "about.smali"
+            market.write_text("""\
+.class public Lq6;
+.method public static e(Landroid/content/Context;Ljava/lang/String;)V
+    const-string v0, "market://details?id="
+    const-string v0, "https://sj.qq.com/appdetail/"
+    const-string v0, "android.intent.action.VIEW"
+.end method
+""", encoding="utf-8")
+            about.write_text("""\
+.class public Lm;
+.method public k3()V
+    const-string v1, "https://beian.miit.gov.cn/"
+    const-string v2, "mark.via"
+    invoke-static {v1, v2}, Lq6;->e(Landroid/content/Context;Ljava/lang/String;)V
+    const-string v1, "https://github.com/tuyafeng/Via"
+.end method
+.method public l3(Ljava/lang/String;)V
+    invoke-static {p1}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+    invoke-virtual {p0}, Landroidx/fragment/app/Fragment;->H()Landroidx/fragment/app/FragmentActivity;
+    invoke-static {v0, p1}, Lrw;->P(Landroid/content/Context;Ljava/lang/String;)V
+.end method
+""", encoding="utf-8")
+            self.assertEqual(mod.patch_update(base), "release-page")
+            result = about.read_text()
+            self.assertIn(mod.RELEASE_URL, result)
+            self.assertIn("invoke-static {v1, v2}, Lrw;->P", result)
+            self.assertNotIn('"mark.via"', result)
+            self.assertIn('"market://details?id="', market.read_text())
+
     def test_integer_version_code_and_launcher_branding(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = pathlib.Path(tmp) / "decoded"
