@@ -1,0 +1,63 @@
+name: Experimental legacy updater port (no release)
+on:
+  push:
+    branches: [experiment/legacy-json-updater]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Fetch pinned old and new APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p work
+          curl -fLsS --retry 3 --connect-timeout 20 --max-time 120 -o work/old.apk https://github.com/Scluzlep/via-safari/releases/download/via-20261210/Safari.apk
+          curl -fLsS --retry 3 --connect-timeout 20 --max-time 120 -o work/new.apk https://res.viayoo.com/v1/via-release-cn.apk
+          echo '1881646993aadb6e41ac9fd35dd383a9a792a444304caa3b63fd3d9cf61c29a1  work/old.apk' | sha256sum -c -
+          echo '847d8d2afa9e0df271c081c756d475596e63f9508165c26705d00469e35391bf  work/new.apk' | sha256sum -c -
+          curl -fLsS --retry 3 -o work/apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar
+          echo 'dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423  work/apktool.jar' | sha256sum -c -
+      - name: Decode and port original updater
+        run: |
+          set -euo pipefail
+          java -jar work/apktool.jar d -f work/old.apk -o work/old
+          java -jar work/apktool.jar d -f work/new.apk -o work/new
+          python3 scripts/verify_upstream.py --decoded work/new --version 20261214
+          python3 scripts/patch_apk.py --decoded work/new --version 20261214
+          python3 scripts/port_legacy_update.py --old work/old --new work/new --version 20261214
+          java -jar work/apktool.jar b work/new -o work/unsigned.apk
+      - name: Compile new download adapter
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_JAR="$(find "$ANDROID_HOME/platforms" -name android.jar | sort -V | tail -n1)"
+          D8="$(find "$ANDROID_HOME/build-tools" -name d8 | sort -V | tail -n1)"
+          test -f "$SDK_JAR"
+          test -x "$D8"
+          mkdir -p work/bridge-classes work/bridge-dex
+          javac --release 8 -classpath "$SDK_JAR" -d work/bridge-classes legacy/stubs/*.java legacy/Bridge.java
+          (cd work/bridge-classes && jar cf ../bridge.jar mark/via/safari/legacy/Bridge*.class)
+          "$D8" --min-api 21 --lib "$SDK_JAR" --classpath work/bridge-classes --output work/bridge-dex work/bridge.jar
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('work/unsigned.apk', 'a') as apk:
+              assert 'classes2.dex' not in apk.namelist()
+              assert b'Lmark/via/safari/legacy/Core;' in apk.read('classes.dex')
+              assert b'https://raw.githubusercontent.com/Scluzlep/via-safari/main/latest_cn.json' in apk.read('classes.dex')
+              apk.write('work/bridge-dex/classes.dex', 'classes2.dex', compress_type=zipfile.ZIP_STORED)
+          PY
+      - name: Save unsigned experimental APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: legacy-updater-unsigned
+          path: work/unsigned.apk
+          retention-days: 3
