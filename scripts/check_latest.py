@@ -9,6 +9,8 @@ import time
 import urllib.error
 import urllib.request
 
+from network_retry import retry_network
+
 SOURCE = "https://res.viayoo.com/v1/latest_cn.json"
 VERSION_FILE = pathlib.Path("version.env")
 
@@ -56,9 +58,12 @@ def get_existing_release(tag):
             "User-Agent": "Via-Safari-Updater/1.0",
         },
     )
-    try:
+    def fetch():
         with urllib.request.urlopen(req, timeout=20) as response:
             return json.load(response)
+
+    try:
+        return retry_network(fetch)
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return None
@@ -69,8 +74,11 @@ def main():
     req = urllib.request.Request(
         SOURCE, headers={"User-Agent": "Via-Safari-Updater/1.0", "Accept": "application/json"}
     )
-    with urllib.request.urlopen(req, timeout=30) as response:
-        data = json.load(response)
+    def fetch():
+        with urllib.request.urlopen(req, timeout=20) as response:
+            return json.load(response)
+
+    data = retry_network(fetch)
     if not isinstance(data, dict):
         raise ValueError("Unexpected upstream JSON structure")
 

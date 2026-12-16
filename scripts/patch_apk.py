@@ -11,6 +11,28 @@ NEW_URL = "https://raw.githubusercontent.com/Scluzlep/via-safari/main/latest_cn.
 ANDROID_NS = "http://schemas.android.com/apk/res/android"
 A = lambda name: f"{{{ANDROID_NS}}}{name}"
 
+def report_update_candidates(base):
+    """Log targeted hints from public APK code/resources, without guessing a patch."""
+    pattern = re.compile(r"viayoo\.com|latest_cn|latest_[a-z]+\.json", re.I)
+    shown = 0
+    for file in sorted(base.rglob("*")):
+        if file.suffix not in (".smali", ".xml", ".json", ".txt", ".html", ".js") or not file.is_file():
+            continue
+        try:
+            for number, line in enumerate(file.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                match = pattern.search(line)
+                if match:
+                    snippet = line[max(0, match.start() - 80):match.end() + 120].strip()
+                    print(f"Update candidate {file.relative_to(base)}:{number}: {snippet}", flush=True)
+                    shown += 1
+                    if shown >= 60:
+                        print("Update candidate output capped at 60 matches", flush=True)
+                        return
+        except OSError as exc:
+            print(f"Unable to inspect {file.relative_to(base)}: {exc}", flush=True)
+    print(f"Update candidate matches: {shown}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--decoded", type=pathlib.Path, required=True)
@@ -72,6 +94,7 @@ def main():
         file.write_text(content.replace(OLD_URL, NEW_URL), encoding="utf-8")
         patched.append((str(file), count))
     if sum(count for _, count in patched) != 1:
+        report_update_candidates(base)
         raise ValueError(f"Expected one official update URL in smali; found: {patched}")
     print(f"Launcher entries: {launchers}; URL replacement: {patched}; versionCode={args.version}")
 
