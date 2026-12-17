@@ -1,6 +1,6 @@
 {
-  "version": 20261210,
-  "changelog": "v7.6.1\n- 优化应用界面\n- 优化规则订阅更新\n- 优化 WebDAV 自动同步\n- 优化权限提示\n- 优化应用手势\n- 适配 Android17\n- 修复禁用 WebRTC 可能失效的问题\n- 修复部分设备工具栏可能消失的问题\n- 部分错误修复",
-  "url": "https://github.com/Scluzlep/via-safari/releases/download/via-20261210/Safari.apk",
-  "md5": "962dc1597c4dd30357b13c4ba0b5d640"
+  "version": 20261214,
+  "changelog": "v7.6.2\n- 优化书签页面性能\n- 优化规则过滤器装载\n- 优化自动嗅探列表\n- 页内查找自动弹出输入法\n- 部分错误修复",
+  "url": "https://github.com/Scluzlep/via-safari/releases/download/via-20261214/Safari.apk",
+  "md5": "29b44ae04477a9425906ca2444e1eadf"
 }
