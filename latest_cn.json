@@ -1,6 +1,6 @@
 {
-  "version": 20261214,
-  "changelog": "v7.6.2\n- 优化书签页面性能\n- 优化规则过滤器装载\n- 优化自动嗅探列表\n- 页内查找自动弹出输入法\n- 部分错误修复",
-  "url": "https://github.com/Scluzlep/via-safari/releases/download/via-20261214/Safari.apk",
-  "md5": "29b44ae04477a9425906ca2444e1eadf"
+  "version": 20261222,
+  "changelog": "v7.7.0\n- 优化 WebDAV 同步\n- 优化悬浮球交互\n- 优化脚本实现\n- 优化二维码扫描\n- 优化网页强制暗色\n- 部分错误修复",
+  "url": "https://github.com/Scluzlep/via-safari/releases/download/via-20261222/Safari.apk",
+  "md5": "d63d693a9de54fe078e9a076c9a9e63a"
 }
